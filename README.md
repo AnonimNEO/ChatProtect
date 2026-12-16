@@ -348,7 +348,7 @@ ID модераторов находятся в **DATA_DIR/moderators.txt**.
 
 ### Нашли ошибку? Хотите помочь проекту?
 <a name="help"></a>
-Можете сообщить об этом на [Github](https://github.com/AnonimNEO/ChatProtect) или [Codeberg](https://codeberg.org/AnonimNEO/ChatProtect) или же написать на почту: neo.organization.official@gmail.com
+Можете сообщить об этом на [Github](https://github.com/AnonimNEO/ChatProtect) или [Codeberg](https://codeberg.org/AnonimNEO/ChatProtect), другие спрособы связи в [профиле!](https://github.com/AnonimNEO)
 
 ### А также есть список приоритетных задач:
 <a name="tasks"></a>
