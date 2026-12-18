@@ -142,12 +142,18 @@ def data_operation(user_id, sql):
 
 
 # Загрузка списка из файла
-def load_list_from_file(filepath):
+def load_list_from_file(filepath, type="admin"):
     """Загружаем список id из файла"""
-    if os.path.exists(filepath):
-        with open(filepath, "r", encoding="utf-8") as f:
-            return [line.strip() for line in f if line.strip()]
-    return [ADMIN_ID]
+    if type == "admin":
+        if os.path.exists(filepath):
+            with open(filepath, "r") as f:
+                return [line.strip() for line in f if line.strip()]
+        return [ADMIN_ID]
+    else:
+        if not os.path.exists(filepath):
+            return set()
+        with open(filepath) as f:
+            return {int(x) for x in f.read().split()}
 
 
 

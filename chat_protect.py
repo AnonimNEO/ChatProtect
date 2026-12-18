@@ -11,8 +11,9 @@
 # Логирование
 from loguru import logger
 # API Telegram
-from telebot import apihelper
 from telebot.async_telebot import AsyncTeleBot
+from telebot.types import ChatPermissions
+from telebot import apihelper
 from telebot import types
 # Работа с базой данных
 from datetime import datetime, timedelta
@@ -31,7 +32,7 @@ from create_backups import schedule_backups
 # Импорт основной конфигурации
 from config import TOKEN, LOGGING, DEBUG_MODE, LOG_DIR, USE_PROXY, PROXY_URL, UNBAN_OWNER, ADMIN_ID, ENABLE_CHECK_IP, \
     VIOLATIONS_FOR_CHANGE_MODIFICATOR, DEBUG_CHECK_TEXT, DEBUG_JOKES, BOT_ID, REPORT_DIR, CAPTCHA_ATTEMPTS, ENABLE_CAPTCHA, \
-    ENABLE_LIMITATION_LOGIN_IN_MINUTE, MAX_NEW_USERS_IN_MINUTE, MINUTE_TO_UNLOCK_GROUP
+    ENABLE_LIMITATION_LOGIN_IN_MINUTE, MAX_NEW_USERS_IN_MINUTE, MINUTE_TO_UNLOCK_GROUP, EXCEPTIONS_FILE, CHATS_FILE, OFF_FILE
 # Импорт данных о базе данных
 from config import DATABASE_FILE, BAD_WORDS_FILE, REPLACEMENTS_FILE, MODERATORS_FILE, ENABLE_JOKES, MEDIA_DIR
 # Импорт данных для /reputation_constants
@@ -48,12 +49,13 @@ from text_handler import messages_handler
 # Локализация
 from languages import l
 
-chat_protect_version = "1.7.10 Alpha"
+chat_protect_version = "1.8.2 Alpha"
 
 # Глобальный флаг для остановки бота
 stop_event = asyncio.Event()
 should_stop = False
 user_violations = {}
+KNOWN_CHATS = load_list_from_file(CHATS_FILE, 1)
 
 # Логирование
 if LOGGING:
@@ -82,8 +84,7 @@ async def handle_help(message):
 
 @bot.message_handler(commands=["status"])
 async def handle_status(message):
-    is_moder = await is_moderator(bot, message.from_user.id)
-    if not is_moder:
+    if message.chat.type == "private" :
         return
 
     conn = sqlite3.connect(DATABASE_FILE)
@@ -92,7 +93,7 @@ async def handle_status(message):
     user_count = cursor.fetchone()[0]
     conn.close()
 
-    if message.chat.type == "private" and is_moder:
+    if await is_moderator(bot, message.from_user.id):
         status_text = \
 f"""{l("bot_status")}:
 {l("bot_active")}
@@ -148,7 +149,7 @@ async def handle_status(message):
 
         os.makedirs(REPORT_DIR, exist_ok=True)
         # Записываем в файл
-        with open(f"{REPORT_DIR}{user_id}_{datetime.now().strftime("%d, %m, %Y_%H-%M-%S")}.txt", "w", encoding="utf-8") as f:
+        with open(f"{REPORT_DIR}{user_id}_{datetime.now().strftime("%d, %m, %Y_%H-%M-%S")}.txt", "w") as f:
             f.write(report_text)
 
         await bot.reply_to(message, "Ваше обращение успешно зарегистрировано")
@@ -161,7 +162,7 @@ async def handle_status(message):
 
 @bot.message_handler(commands=["data"])
 async def handle_data(message):
-    if message.chat.type == "private" and await is_moderator(bot, message.from_user.id, True):
+    if message.chat.type == "private":
         return
     await data(bot, message)
 
@@ -381,12 +382,15 @@ async def handle_clear(message):
 
 @bot.message_handler(commands=["reload"])
 async def handle_reload(message):
+    if message.chat.type == "private" :
+        return
     if await is_moderator(bot, message.from_user.id, True):
         return
 
-    global BAD_WORDS, REPLACEMENTS, MODERATORS_IDS
+    global BAD_WORDS, EXCEPTION_WORDS, REPLACEMENTS, MODERATORS_IDS
 
     BAD_WORDS = load_list_from_file(BAD_WORDS_FILE)
+    EXCEPTION_WORDS = load_list_from_file(EXCEPTIONS_FILE)
     REPLACEMENTS = load_replacements(REPLACEMENTS_FILE)
     MODERATORS_IDS = load_list_from_file(MODERATORS_FILE)
 
@@ -397,6 +401,8 @@ async def handle_reload(message):
 
 @bot.message_handler(commands=["cache_media"])
 async def handle_cache_media(message):
+    if message.chat.type == "private" :
+        return
     if await is_moderator(bot, message.from_user.id):
         await cache_media(bot, message)
 
@@ -513,7 +519,7 @@ async def handle_captcha_answer(message):
 
 @bot.message_handler(func=lambda m: True)
 async def handle_message(message):
-    if message.chat.type == "private" and not DEBUG_CHECK_TEXT:
+    if message.chat.type == "private" :
         return
     await messages_handler(bot, message)
 
@@ -521,7 +527,7 @@ async def handle_message(message):
 
 @bot.edited_message_handler()
 async def handle_edited_message(message):
-    if message.chat.type == "private" and not DEBUG_CHECK_TEXT:
+    if message.chat.type == "private" :
         return
 
     user_id = message.from_user.id
@@ -556,12 +562,64 @@ async def handle_edited_message(message):
 
 
 
+async def send_notice(chat_id, text):
+    try:
+        await bot.send_message(chat_id, text)
+    except Exception as e:
+        if "TOPIC_CLOSED" not in str(e):
+            raise
+        await bot.reopen_general_forum_topic(chat_id)
+        try:
+            await bot.send_message(chat_id, text)
+        finally:
+            await bot.close_general_forum_topic(chat_id)
+
+
+
+async def shutdown_bot():
+    os.makedirs("data", exist_ok=True)
+    with open(OFF_FILE, "w") as f:
+        f.write("yes")
+    for chat_id in KNOWN_CHATS:
+        try:
+            await send_notice(chat_id, l("shutdown_bot"))
+            await bot.set_chat_permissions(chat_id, ChatPermissions(can_send_messages=False))
+        except:
+            logger.exception(f'{l("off_sending_error")} {chat_id}')
+        for mod_id in load_list_from_file(MODERATORS_FILE):
+            try:
+                await bot.restrict_chat_member(chat_id, int(mod_id), can_send_messages=True)
+            except:
+                pass # модератор, администратор группы или бот не имеет прав
+
+
+
+async def restore_sending():
+    if not os.path.exists(OFF_FILE):
+        return
+    with open(OFF_FILE) as f:
+        if f.read().strip() != "yes":
+            return
+    for chat_id in KNOWN_CHATS:
+        try:
+            await bot.set_chat_permissions(chat_id, ChatPermissions(can_send_messages=True))
+        except Exception as e:
+            logger.error(f'{l("on_sending_error")} {chat_id}')
+            continue
+        try:
+            await send_notice(chat_id, l("restore_communication"))
+        except Exception as e:
+            logger.error(f'{l("send_notice_error")} {chat_id}')
+    with open(OFF_FILE, "w") as f:
+        f.write("no")
+
+
+
 def signal_handler(signum, frame):
     global should_stop
     logger.info(l("stop_signal_detected"))
     should_stop = True
-    stop_event.set()
-    exit()
+    bot.stop_polling()
 
 
 
@@ -569,14 +627,26 @@ async def chat_protect_bot():
     """Запускаем бота модератора"""
     global should_stop
 
-    # Регистрируем обработчик сигнала
-    signal.signal(signal.SIGINT, signal_handler)
+    loop = asyncio.get_running_loop()
+    polling_task = None
+
+    def on_sigint():
+        global should_stop
+        logger.info(l("stop_signal_detected"))
+        should_stop = True
+        if polling_task:
+            polling_task.cancel()
+
+    loop.add_signal_handler(signal.SIGINT, on_sigint)
 
     while not should_stop:
         try:
             logger.info(l("start_bot"))
-            await bot.infinity_polling(timeout=10,
-                allowed_updates=["message", "edited_message", "callback_query"])
+            polling_task = asyncio.create_task(bot.infinity_polling(timeout=10,
+                allowed_updates=["message", "edited_message", "callback_query"]))
+            await polling_task
+        except asyncio.CancelledError:
+            break
         except Exception as e:
             if should_stop:
                 break
@@ -593,6 +663,7 @@ async def chat_protect_bot():
                     logger.exception(l("connect_timeout"))
                 await asyncio.sleep(5)
 
+    await shutdown_bot()
     logger.info(l("bot_off"))
 
 
@@ -602,14 +673,16 @@ async def start_chat_protect_bot():
      1) Резервного копирования БД
      2) Разблокировка Главного Админа (если UNBAN_OWNER=True)
      3) Запуск бота"""
-    schedule_backups() # Запускаем резервное копирование базы данных
+    schedule_backups()
 
     if UNBAN_OWNER:
         from data_base import unban_user
         result = unban_user(user_id=ADMIN_ID)
         logger.info(result)
 
+    await restore_sending()
     await chat_protect_bot()
+    await bot.close_session()
 
 
 
