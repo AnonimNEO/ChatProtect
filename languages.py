@@ -20,7 +20,7 @@ localizations = {
         /data - Информация о пользователе
         /about - Информация о боте
         /report [текст] - Сообщить модераторам о проблеме
-        
+
         Команды модератора:
         /rep @user [points] - Добавить репутацию пользователю
         /minus_rep @user [points] - Снизить репутацию пользователю
@@ -42,30 +42,30 @@ localizations = {
         "off": "Отключен",
         "bot_name": 'Бот "Защита чата - NEO Organization" v',
         "about_bot_text": f"""
-        Свободный бот модератор для защиты чата распространяющийся по лицензии GPL v3
+        Свободный бот модератор для защиты чата распространяющийся по лицензии AGPL
         Created by NEO Organization
         Powered by Departament K
-        Coded by @AnonimNEO
-        
+        Coded by AnonimNEO (Guthub or Codeberg)
+
         Особые благодарности:
         -Помошь в тестировании:
         --Алексик
-        
+
         NEO Organization - Copyleft {copyleft_years}""",
-        "bot_rules": """В данном чате запрещается:
+        "bot_rules": """В чатах NEO Organization запрещается:
         1) Обсуждение политики
         2) Маты, оскорбления, угрозы и т.п
         3) Спам, DDoS, фишинг, скам, реклама и т.п
-        
+
         Администрация (далее модераторы) данной группы имеют право:
-        1) Редактировать правила группы, а также настройки автоматической системы модерации (далее бот) на своё усмотрение. (При изменениях вы будете оповещены в самой группе ботом).
+        1) Редактировать правила группы, а также настройки автоматической системы модерации (далее бот) на своё усмотрение. (При изменениях вы будете оповещены в самой группе ботом или модерацией).
         2) Корректировать решения бота, а также мутить, банить и т.д на своё усмотрение.
-        3) В случае форс-мажоров все выше перечисленные правила и права могут не соблюдаться модераторами, а также возможен "блэкаут" группы для устранения угроз и восстановление бота и работоспособности группы.
-        
+        3) В случае форс-мажоров все выше перечисленные правила и права могут не соблюдаться модераторами, а также возможен "блэкаут" (временная блокировка) группы для устранения угроз и восстановление работоспособности бота и группы.
+
         За не соблюдение правил в конечном итоге вы можете быть заблокированы во всех группах NEO Organization, а также добавлены в соответствующую общественную базу ботов или не адекватных пользователей.
-        
+
         В случае ошибок системы модерации пропишите команду /report. Также модераторы сами просматривают действия бота.
-        В крайних случаях можете написать нам на почту operawifi.mini.net.win.2000@gmail.com""",
+        В крайних случаях можете написать нам на почту operawifi.mini.net.win.2000@gmail.com или другим контактам связи по команде /contacts""",
         "reputation_constants": "Константы репутаций",
         "points_to_mute": "Очков нарушений до мута",
         "violations_is_equal": "Нарушение равно",
@@ -199,7 +199,7 @@ localizations = {
         /help - Show this help message
         /status - Bot status
         /data - User information
-        
+
         Moderator commands:
         /rep @user [points] - Add reputation points to a user
         /minus_rep @user [points] - Deduct reputation points from a user
@@ -220,16 +220,30 @@ localizations = {
         "off": "Disabled",
         "bot_name": '"Chat Protection - NEO Organization" bot v',
         "about_bot_text": f"""
-        Free chat protection moderator bot distributed under the GPL v3 license
-        Created by NEO Organization
-        Powered by Departament K
-        Coded by @AnonimNEO
-        
-        Special thanks:
-        -Testing assistance:
-        --Aleksik
-        
-        NEO Organization - Copyleft {copyleft_years}""",
+        Free bot moderator for chat protection distributed under AGPL license 
+        Created by NEO Organization 
+        Powered by Department K 
+        Coded by AnonimNEO (Guthub or Codeberg) 
+
+        Special thanks: 
+        -Assistance in testing: 
+        --Alexik 
+
+        NEO Organization - Copyleft {copyleft_years}""", 
+        "bot_rules": """It is prohibited in NEO Organization chats: 
+        1) Policy discussion 
+        2) Swear words, insults, threats, etc. 
+        3) Spam, DDoS, phishing, scam, advertising, etc. 
+
+        The administration (hereinafter referred to as moderators) of this group has the right to: 
+        1) Edit the group rules, as well as the settings of the automatic moderation system (hereinafter referred to as the bot) at your discretion. (If there are changes, you will be notified in the group itself by a bot or moderation). 
+        2) Correct the bot’s decisions, as well as muddy, ban, etc. at your discretion. 
+        3) In the event of force majeure, all of the above rules and rights may not be observed by the moderators, and a “blackout” (temporary blocking) of the group is also possible to eliminate threats and restore the functionality of the bot and the group. 
+
+        For not following the rules, you may ultimately be blocked from all NEO Organization groups, and also added to the corresponding public database of bots or inappropriate users. 
+
+        In case of errors in the moderation system, enter the /report command. Moderators also review the bot’s actions themselves. 
+        In extreme cases, you can write to us at operawifi.mini.net.win.2000@gmail.com or other communication contacts using the command /contacts""",
         "need_a_number": "❌ Please enter a number.",
         "all": "Total",
         "added": "Added",
@@ -350,7 +364,7 @@ localizations = {
         /help - Показати цю довідку
         /status - Статус бота
         /data - Інформація про користувача
-        
+
         Команди модератора:
         /rep @user [points] - Додати репутацію користувача
         /minus_rep @user [points] - Зменшити репутацію користувача
@@ -370,17 +384,31 @@ localizations = {
         "on": "Увімкнено",
         "off": "Відключено",
         "bot_name": 'Бот "Захист чату - NEO Organization" v',
-        "about_bot_text": f"""
-        Вільний бот модератор для захисту чату, що розповсюджується за ліцензією GPL v3
-        Created by NEO Organization
-        Powered by Departament K
-        Coded by @AnonimNEO
-        
-        Особливі подяки:
-        -Допомога в тестуванні:
-        --Олексик
-        
-        NEO Organization - Copyleft {copyleft_years}""",
+        "about_bot_text": f""" 
+        Вільний бот модератор для захисту чату, що розповсюджується за ліцензією AGPL 
+        Created by NEO Organization 
+        Powered by Departament K 
+        Coded by AnonimNEO (Guthub or Codeberg) 
+
+        Особливі подяки: 
+        -Допомога в тестуванні: 
+        --Олексик 
+
+        NEO Organization - Copyleft {copyleft_years}""", 
+        "bot_rules": """У чатах NEO Organization забороняється: 
+        1) Обговорення політики 
+        2) Мати, образи, погрози тощо 
+        3) Спам, DDoS, фішинг, скав, реклама тощо 
+
+        Адміністрація (далі модератори) цієї групи мають право: 
+        1) Редагувати правила групи, а також налаштування автоматичної системи модерації (далі бот) на власний розсуд. (При змінах ви будете сповіщені у самій групі ботом або модерацією). 
+        2) Коригувати рішення бота, і навіть каламутити, банити тощо на власний розсуд. 
+        3) У разі форс-мажорів усі вище перелічені правила та права можуть не дотримуватися модераторами, а також можливий "блекаут" (тимчасове блокування) групи для усунення загроз та відновлення працездатності бота та групи. 
+
+        За не дотримання правил зрештою ви можете бути заблоковані у всіх групах NEO Organization, а також додані у відповідну громадську базу ботів або не адекватних користувачів. 
+
+        У разі помилок системи модерації, пропишіть команду /report. Також модератори самі переглядають події робота. 
+        У крайніх випадках можете написати нам на пошту operawifi.mini.net.win.2000@gmail.com або іншим контактам зв'язку за командою /contacts""",
         "need_a_number": "❌ введіть число.",
         "all": "Усього",
         "added": "Додано",
